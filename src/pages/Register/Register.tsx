@@ -18,7 +18,7 @@ import {
   type registerSchemaType,
 } from "../../Lib/schema/auth.schema";
 import { registerUser } from "../../services/auth.services";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 //* TAILWIND ICONS STYLE
 const iconClass =
   "pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 size-5 z-10";
@@ -31,11 +31,12 @@ export default function Register() {
     register,
     handleSubmit,
     control,
+    setError,
     formState: { errors, isSubmitting },
-  } = useForm({
+  } = useForm<registerSchemaType>({
     mode: "all",
     defaultValues: { gender: "" },
-    resolver: zodResolver(registerSchema), // TO RESOLVE THE REGISTER SCHEMA  mode: "all", // TO MAKE THE INPUTS REAL TIME VALIDATION (THE DEFAULT IS onSubmit)
+    resolver: zodResolver(registerSchema),
   });
   // PROGRAMMATIC NAVIGATION
   const navigate = useNavigate();
@@ -46,7 +47,10 @@ export default function Register() {
       await registerUser(formData);
       navigate("/auth/login");
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Could not create your account.");
+      setError("root.server", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Could not create your account.",
+      });
     }
   }
   return (
@@ -56,33 +60,39 @@ export default function Register() {
           <UserPlus className="size-8" />
           Create a New Account
         </h1>
-        <form className="p-4 space-y-4" onSubmit={handleSubmit(submitData)}>
+        <form noValidate className="p-4 space-y-4" onSubmit={handleSubmit(submitData)}>
           <div className="relative">
             <User className={iconClass} />
             <Input
               {...register("name")}
               aria-label="Name"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? "register-name-error" : undefined}
+              autoComplete="name"
               className={inputClass}
               placeholder="Enter your Name"
             />
           </div>
           {errors.name && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.name?.message}
+            <p id="register-name-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.name.message}
             </p>
           )}
           <div className="relative">
             <AtSign className={iconClass} />
             <Input
               {...register("username")}
-              aria-label="userName"
+              aria-label="Username"
+              aria-invalid={Boolean(errors.username)}
+              aria-describedby={errors.username ? "register-username-error" : undefined}
+              autoComplete="username"
               className={inputClass}
               placeholder="Enter your Username"
             />
           </div>
           {errors.username && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.username?.message}
+            <p id="register-username-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.username.message}
             </p>
           )}
           <div className="relative">
@@ -90,14 +100,17 @@ export default function Register() {
             <Input
               {...register("email")}
               aria-label="Email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "register-email-error" : undefined}
+              autoComplete="email"
               className={inputClass}
               placeholder="Enter your Email Address"
               type="email"
             />
           </div>
           {errors.email && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.email?.message}
+            <p id="register-email-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.email.message}
             </p>
           )}
           <div className="relative">
@@ -112,6 +125,8 @@ export default function Register() {
                       value={field.value}
                       onChange={field.onChange}
                       aria-label="gender"
+                      aria-invalid={Boolean(errors.gender)}
+                      aria-describedby={errors.gender ? "register-gender-error" : undefined}
                       fullWidth
                       placeholder="Select one"
                     >
@@ -138,22 +153,25 @@ export default function Register() {
             />
           </div>
           {errors.gender && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.gender?.message}
+            <p id="register-gender-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.gender.message}
             </p>
           )}
           <div className="relative">
             <Calendar className={iconClass} />
             <Input
               {...register("dateOfBirth")}
-              aria-label="Date"
+              aria-label="Date of birth"
+              aria-invalid={Boolean(errors.dateOfBirth)}
+              aria-describedby={errors.dateOfBirth ? "register-date-error" : undefined}
+              autoComplete="bday"
               className={inputClass}
               type="date"
             />
           </div>
           {errors.dateOfBirth && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.dateOfBirth?.message}
+            <p id="register-date-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.dateOfBirth.message}
             </p>
           )}
           <div className="relative">
@@ -161,29 +179,40 @@ export default function Register() {
             <Input
               {...register("password")}
               aria-label="Password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "register-password-error" : undefined}
+              autoComplete="new-password"
               className={inputClass}
               type="password"
               placeholder="Enter Your Password"
             />
           </div>
           {errors.password && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.password?.message}
+            <p id="register-password-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.password.message}
             </p>
           )}
           <div className="relative">
             <ShieldCheck className={iconClass} />
             <Input
               {...register("rePassword")}
-              aria-label="confirmPassword"
+              aria-label="Confirm password"
+              aria-invalid={Boolean(errors.rePassword)}
+              aria-describedby={errors.rePassword ? "register-confirm-password-error" : undefined}
+              autoComplete="new-password"
               className={inputClass}
               type="password"
               placeholder="Enter Your confirm Password"
             />
           </div>
           {errors.rePassword && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.rePassword?.message}
+            <p id="register-confirm-password-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.rePassword.message}
+            </p>
+          )}
+          {errors.root?.server?.message && (
+            <p role="alert" className="rounded-lg bg-red-950 p-2 text-white">
+              {errors.root.server.message}
             </p>
           )}
           <Button
@@ -200,6 +229,15 @@ export default function Register() {
               </>
             )}
           </Button>
+          <p className="pt-2 text-center text-sm text-slate-500">
+            Already have an account?{" "}
+            <Link
+              to="/auth/login"
+              className="font-semibold text-red-900 transition-colors hover:text-red-700"
+            >
+              Login
+            </Link>
+          </p>
         </form>
       </main>
     </>

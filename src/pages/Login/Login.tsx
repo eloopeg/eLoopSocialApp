@@ -26,7 +26,9 @@ export default function Login() {
     register,
     formState: { errors },
     handleSubmit,
-  } = useForm({
+    setError,
+  } = useForm<loginSchemaType>({
+    mode: "onTouched",
     resolver: zodResolver(loginSchema),
   });
 
@@ -37,7 +39,10 @@ export default function Login() {
       setToken(response.data.data.token); //^ DUE TO IN THE FIRST RENDER THE TOKEN IS NULL SO WE NEED TO SET IT IN THE CONTEXT TO BE ABLE TO USE IT IN THE PROTECTED ROUTES
       navigate("/");
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Could not sign in.");
+      setError("root.server", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Could not sign in.",
+      });
     }
   }
 
@@ -48,20 +53,23 @@ export default function Login() {
           <LogIn className="size-8" />
           Login to your account
         </h1>
-        <form className="p-4 space-y-4" onSubmit={handleSubmit(submitData)}>
+        <form noValidate className="p-4 space-y-4" onSubmit={handleSubmit(submitData)}>
           <div className="relative">
             <Mail className={iconClass} />
             <Input
               {...register("email")}
               aria-label="Email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "login-email-error" : undefined}
+              autoComplete="email"
               className={inputClass}
               placeholder="Enter your Email Address"
               type="email"
             />
           </div>
           {errors.email && (
-            <p className="bg-red-950 p-2 rounded-lg text-white">
-              {errors.email?.message}
+            <p id="login-email-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.email.message}
             </p>
           )}
 
@@ -70,21 +78,24 @@ export default function Login() {
             <Input
               {...register("password")}
               aria-label="Password"
-              className={`${inputClass} pe-10`}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
+              autoComplete="current-password"
+              className={inputClass}
               type="password"
               placeholder="Enter Your Password"
             />
-            {errors.password && (
-              <p className="bg-red-950 p-2 rounded-lg text-white">
-                {errors.password?.message}
-              </p>
-            )}
-            <button
-              type="button"
-              aria-label="login account"
-              className="absolute insert-e-3 top-1/2 -translate-y-1/2 z-10 text-red-900/70 hover:text-red-900 transition-colors"
-            ></button>
           </div>
+          {errors.password && (
+            <p id="login-password-error" role="alert" className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.password.message}
+            </p>
+          )}
+          {errors.root?.server?.message && (
+            <p role="alert" className="rounded-lg bg-red-950 p-2 text-white">
+              {errors.root.server.message}
+            </p>
+          )}
 
           <Button
             fullWidth
@@ -100,7 +111,7 @@ export default function Login() {
               to="/auth/register"
               className="font-semibold text-red-900 transition-colors hover:text-red-700"
             >
-              Create one
+              Register
             </Link>
           </p>
         </form>
