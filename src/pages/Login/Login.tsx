@@ -1,0 +1,101 @@
+import { Button, Input } from "@heroui/react";
+import { Mail, Lock, LogIn } from "lucide-react";
+import { loginUser } from "../../services/auth.services";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  loginSchema,
+  type loginSchemaType,
+} from "../../Lib/schema/auth.schema";
+import { useNavigate } from "react-router";
+import { useContext } from "react";
+import { authContext } from "../../components/Context/AuthContext";
+
+const iconClass =
+  "pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 size-5 text-red-900/70 z-10";
+
+const inputClass =
+  "w-full ps-10 bg-white border border-red-900/20 shadow-sm transition-all focus:border-red-900 focus:ring-2 focus:ring-red-900/20";
+
+export default function Login() {
+  const {setToken} = useContext(authContext)! 
+  // PROGRAMMATIC NAVIGATION
+  const navigate = useNavigate();
+
+  const {
+    register,
+    formState: { errors },
+    handleSubmit,
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+  });
+
+  async function submitData(formData: loginSchemaType) {
+    try {
+      const response = await loginUser(formData);
+      localStorage.setItem("eloop.currentUser", response.data.data.token);
+      setToken(response.data.data.token); //^ DUE TO IN THE FIRST RENDER THE TOKEN IS NULL SO WE NEED TO SET IT IN THE CONTEXT TO BE ABLE TO USE IT IN THE PROTECTED ROUTES
+      navigate("/");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not sign in.");
+    }
+  }
+
+  return (
+    <>
+      <main className="lg:min-h-screen flex flex-col justify-center ">
+        <h1 className="text-red-900 text-3xl font-black mt-5 ms-5 flex items-center gap-2">
+          <LogIn className="size-8" />
+          Login to your account
+        </h1>
+        <form className="p-4 space-y-4" onSubmit={handleSubmit(submitData)}>
+          <div className="relative">
+            <Mail className={iconClass} />
+            <Input
+              {...register("email")}
+              aria-label="Email"
+              className={inputClass}
+              placeholder="Enter your Email Address"
+              type="email"
+            />
+          </div>
+          {errors.email && (
+            <p className="bg-red-950 p-2 rounded-lg text-white">
+              {errors.email?.message}
+            </p>
+          )}
+
+          <div className="relative">
+            <Lock className={iconClass} />
+            <Input
+              {...register("password")}
+              aria-label="Password"
+              className={`${inputClass} pe-10`}
+              type="password"
+              placeholder="Enter Your Password"
+            />
+            {errors.password && (
+              <p className="bg-red-950 p-2 rounded-lg text-white">
+                {errors.password?.message}
+              </p>
+            )}
+            <button
+              type="button"
+              aria-label="login account"
+              className="absolute insert-e-3 top-1/2 -translate-y-1/2 z-10 text-red-900/70 hover:text-red-900 transition-colors"
+            ></button>
+          </div>
+
+          <Button
+            fullWidth
+            type="submit"
+            className="bg-red-900 text-white font-semibold shadow-lg shadow-red-900/30 hover:bg-red-800 transition-colors"
+          >
+            <LogIn className="size-5" />
+            Login
+          </Button>
+        </form>
+      </main>
+    </>
+  );
+}

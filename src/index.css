@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@heroui/styles"; 
+
+
+.active {
+    @apply bg-rose-50 text-rose-600;
+}

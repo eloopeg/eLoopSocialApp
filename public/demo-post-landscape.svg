@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="600" y1="0" x2="600" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9B985"/>
+      <stop offset=".52" stop-color="#F4A685"/>
+      <stop offset="1" stop-color="#7A9BBD"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="600" y1="390" x2="600" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6994A9"/>
+      <stop offset="1" stop-color="#254E68"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v700H0z"/>
+  <circle cx="850" cy="210" r="95" fill="#FFE4AD"/>
+  <path fill="#667A91" d="m0 440 250-270 206 220 205-256 292 306 132-171 115 127v304H0z"/>
+  <path fill="#3E6479" d="m0 500 210-174 183 158 235-214 245 243 161-177 166 171v193H0z"/>
+  <path fill="url(#lake)" d="M0 475c202-28 348 22 548-4s423-30 652 3v226H0z"/>
+  <path stroke="#D7C8B2" stroke-opacity=".48" stroke-width="8" d="M170 555c157-18 280-13 390 4m126-20c121-13 218-10 349 7M90 627c183-14 283-9 424 5m319-15c92-8 165-7 269 4"/>
+  <path fill="#244B4C" d="M0 610c115-55 208-51 318-11 84-60 163-47 242 16 153-67 253-52 392 26 111-58 184-49 248-18v77H0z"/>
+</svg>
