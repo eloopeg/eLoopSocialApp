@@ -7,7 +7,7 @@ import {
   loginSchema,
   type loginSchemaType,
 } from "../../Lib/schema/auth.schema";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useContext } from "react";
 import { authContext } from "../../components/Context/AuthContext";
 
@@ -94,6 +94,15 @@ export default function Login() {
             <LogIn className="size-5" />
             Login
           </Button>
+          <p className="pt-2 text-center text-sm text-slate-500">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/auth/register"
+              className="font-semibold text-red-900 transition-colors hover:text-red-700"
+            >
+              Create one
+            </Link>
+          </p>
         </form>
       </main>
     </>
